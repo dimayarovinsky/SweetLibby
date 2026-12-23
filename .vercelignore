@@ -1,0 +1,10 @@
+test
+scripts
+docs
+go-live.sh
+README.md
+LICENSE
+.env*
+.github
+.prettierrc.json
+.prettierignore

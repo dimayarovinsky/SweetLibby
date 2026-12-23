@@ -1,0 +1,23 @@
+{
+  "name": "sweetlibby",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "dev": "node test/dev.mjs",
+    "test": "node --test test/*.test.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "web-push": "4.0.0"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

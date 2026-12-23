@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Glucose</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" id="theme" content="#EDE4CF" />
+    <meta name="apple-mobile-web-app-title" content="Glucose" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="icon" id="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body data-mode="empty">
+    <form id="login" class="login" hidden>
+      <svg aria-hidden="true" viewBox="0 0 400 400"><path id="loginshape"></path></svg>
+      <h1>Hello again</h1>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required />
+      <p id="loginerror" role="alert"></p>
+      <button class="pill" type="submit">Open my dashboard</button>
+    </form>
+    <main id="app" hidden>
+      <section class="now">
+        <h1 id="head">One moment</h1>
+        <div class="hero">
+          <span class="dial top">midnight</span>
+          <svg
+            role="img"
+            aria-label="The last 24 hours as a clock with midnight at the top. Green is in range, red is high or low."
+            viewBox="0 0 400 400"
+          >
+            <circle class="track" cx="200" cy="200" r="184"></circle>
+            <g id="arcs"></g>
+            <g id="spin"><path id="shape" stroke-width="12" stroke-linejoin="round"></path></g>
+            <circle id="dot" r="7"></circle>
+          </svg>
+          <div id="num"></div>
+          <span class="dial bottom">noon</span>
+        </div>
+        <div class="say">
+          <div class="pill" role="status">
+            <svg id="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"></path></svg
+            ><span id="say">Loading readings</span>
+          </div>
+          <p id="note"></p>
+        </div>
+      </section>
+      <section class="more">
+        <header>
+          <h2 id="title"></h2>
+          <div id="ranges" class="ranges" role="group" aria-label="Time range"></div>
+        </header>
+        <div id="stickers" class="stickers"></div>
+        <div class="chart">
+          <div
+            id="plot"
+            class="plot"
+            tabindex="0"
+            role="group"
+            aria-label="Glucose chart. Use the left and right arrow keys to read each value."
+          >
+            <div id="band" class="band"></div>
+            <svg id="svg" aria-hidden="true" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg>
+            <div id="marks"></div>
+            <div id="tip" aria-live="polite"></div>
+          </div>
+          <div id="ticks" class="ticks" aria-hidden="true"></div>
+          <p id="guessnote" class="guessnote" hidden>Dashed line: a guess where readings are missing.</p>
+        </div>
+        <div id="week" class="week" role="group" aria-label="Last 7 days"></div>
+        <footer>
+          <button type="button" id="getnotify">Notifications</button
+          ><button type="button" id="getwidget">iPhone widget</button
+          ><button type="button" id="logout">Sign out</button>
+        </footer>
+      </section>
+    </main>
+    <dialog id="widget" aria-labelledby="wt">
+      <h2 id="wt">iPhone widget</h2>
+      <p>Do this on your iPhone.</p>
+      <ol>
+        <li>
+          Install
+          <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer"
+            >Scriptable</a
+          >
+          from the App Store. It is free.
+        </li>
+        <li>Copy the widget with the button below.</li>
+        <li>In Scriptable, tap +, paste, name it Glucose and tap Done.</li>
+        <li>Hold your home screen, tap Edit, Add Widget, then Scriptable. Pick a size.</li>
+        <li>Hold the new widget, tap Edit Widget, and choose Glucose as the script.</li>
+      </ol>
+      <p class="small">
+        The copied text holds a private key to your readings, so don't share it. Changing your dashboard password turns
+        it off.
+      </p>
+      <div class="row">
+        <button type="button" class="pill" id="copy" disabled>Copy widget</button
+        ><button type="button" class="tonal" id="closewidget">Close</button>
+      </div>
+      <p id="copied" role="status"></p>
+    </dialog>
+    <dialog id="notify" aria-labelledby="nt">
+      <h2 id="nt">Notifications</h2>
+      <p id="nsay"></p>
+      <ol id="nsteps" hidden>
+        <li>In Safari, tap Share, then Add to Home Screen.</li>
+        <li>Open Glucose from your home screen and sign in.</li>
+        <li>Scroll down and tap Notifications again.</li>
+      </ol>
+      <fieldset id="kinds" hidden>
+        <legend>Tell me about</legend>
+        <label class="switch"
+          ><span><b>Low</b><span>Under 70, with reminders</span></span
+          ><input type="checkbox" role="switch" value="low" checked
+        /></label>
+        <label class="switch"
+          ><span><b>High</b><span>Over 180 for 30 min</span></span
+          ><input type="checkbox" role="switch" value="high" checked
+        /></label>
+        <label class="switch"
+          ><span><b>Back in range</b><span>After a low or a high</span></span
+          ><input type="checkbox" role="switch" value="back" checked
+        /></label>
+        <label class="switch"
+          ><span><b>Lost signal</b><span>No readings for 45 min</span></span
+          ><input type="checkbox" role="switch" value="signal" checked
+        /></label>
+      </fieldset>
+      <p class="extra">
+        This is an extra, not an alarm. It can come more than 30 minutes late, or not at all. Keep the alerts on in your
+        Libre app.
+      </p>
+      <p id="nnote" role="status"></p>
+      <div class="row">
+        <button type="button" class="pill" id="non" hidden>Turn on</button
+        ><button type="button" class="pill" id="ntest" hidden>Send test</button
+        ><button type="button" class="tonal" id="noff" hidden>Turn off</button
+        ><button type="button" class="tonal" id="nclose">Close</button>
+      </div>
+    </dialog>
+  </body>
+</html>
