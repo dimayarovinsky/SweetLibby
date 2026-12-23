@@ -152,11 +152,16 @@ class Box {
     const b = this.#add(new Box());
     b.e.append(c);
     b.img = c;
+    // Like Scriptable, a picture with no size set stretches to the width it has
+    queueMicrotask(() => {
+      if (!c.style.width) c.style.width = b.e.style.width = '100%';
+    });
     return b;
   }
   addSpacer(n) {
     const b = this.#add(new Box());
-    b.e.style.height = px(n);
+    if (n == null) b.e.style.flexGrow = 1;
+    else b.e.style.height = px(n);
   }
   layoutVertically() {
     this.e.style.flexDirection = 'column';
@@ -169,11 +174,14 @@ class Box {
     this.e.style.width = '100%';
   }
   applyRelativeStyle() {}
+  rightAlignText() {
+    this.e.style.textAlign = 'right';
+  }
   setPadding(...p) {
     this.e.style.padding = p.map(px).join(' ');
   }
   set size(s) {
-    this.e.style.width = px(s.width);
+    this.e.style.width = s.width ? px(s.width) : '100%';
     this.e.style.height = px(s.height);
   }
   set imageSize(s) {
@@ -224,9 +232,10 @@ class Request {
 }
 class Alert {}
 const Script = { setWidget: (w) => (window.result = w), complete() {} };
-window.run = async (code, family, [w, h], label) => {
+window.run = async (code, family, [w, h], label, param) => {
   await new (Object.getPrototypeOf(async () => {}).constructor)(
     'config',
+    'args',
     'Color',
     'Point',
     'Size',
@@ -243,6 +252,7 @@ window.run = async (code, family, [w, h], label) => {
     code,
   )(
     { runsInWidget: true, widgetFamily: family },
+    { widgetParameter: param || null },
     Color,
     Point,
     Size,

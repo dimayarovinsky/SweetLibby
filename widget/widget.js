@@ -391,7 +391,60 @@ function home(family, data, now) {
   put(W, p, wide, bh);
   return W;
 }
-function lock(family, data, now) {
+// Two lock screen widgets side by side read as one full-row graph: give one the Parameter "left" and the other "right".
+// iPhone leaves a gap between them, so the time axis runs on behind the gap and the line meets on both sides.
+function half(W, left, rs, s, now, title) {
+  const w = 160,
+    h = 30,
+    hours = 12,
+    full = w * 2.1,
+    white = Color.white();
+  const row = (height) => {
+    const r = W.addStack();
+    r.size = new Size(0, height);
+    r.centerAlignContent();
+    return r;
+  };
+  const label = (r, t, size, bold) => {
+    const x = r.addText(t);
+    x.font = bold ? Font.boldRoundedSystemFont(size) : Font.mediumRoundedSystemFont(size);
+    x.textColor = white;
+    x.lineLimit = 1;
+    x.minimumScaleFactor = 0.6;
+    return x;
+  };
+  W.spacing = 1;
+  const top = row(22);
+  if (left) {
+    label(top, title, 18, true);
+    top.addSpacer();
+  } else {
+    top.addSpacer();
+    if (s.last) {
+      const d = top.addDate(new Date(s.last.t));
+      d.applyRelativeStyle();
+      d.font = Font.mediumRoundedSystemFont(13);
+      d.textColor = white;
+      d.lineLimit = 1;
+      d.minimumScaleFactor = 0.7;
+      d.rightAlignText();
+    } else label(top, 'Open the dashboard', 12);
+  }
+  // No fixed size: the picture stretches to the widget's own width, so both halves reach the edges on every iPhone
+  const c = canvas(w, h);
+  chart(c, rs, now, hours, left ? 2 : 2 - (full - w), 1, full - 4, h - 2, { mono: true, width: 2.5 });
+  W.addImage(c.getImage());
+  const foot = row(14);
+  if (left) {
+    label(foot, hm(now - hours * L.HOUR), 11);
+    foot.addSpacer();
+  } else {
+    foot.addSpacer();
+    label(foot, 'now', 11);
+  }
+  return W;
+}
+function lock(family, data, now, side) {
   const { rs, error } = data,
     s = L.status(rs, now),
     W = new ListWidget(),
@@ -425,8 +478,10 @@ function lock(family, data, now) {
     say(s.ago ? `${sign} ${hm(s.last.t)}`.trim() : 'No signal', 10).centerAlignText();
     return W;
   }
+  const title = error === 'key' ? 'Copy widget again' : s.ago ? `${number(s)} ${sign} ${word}`.trim() : short(s);
+  if (side === 'left' || side === 'right') return half(W, side === 'left', rs, s, now, title);
   W.spacing = 1;
-  say(error === 'key' ? 'Copy widget again' : s.ago ? `${number(s)} ${sign} ${word}`.trim() : short(s), 18, true);
+  say(title, 18, true);
   const c = canvas(150, 30);
   chart(c, rs, now, 6, 3, 1, 144, 28, { mono: true, width: 2.5 });
   put(W, c, 150, 30);
@@ -455,8 +510,11 @@ function sizes() {
 async function make(family) {
   const data = await load(),
     now = Date.now(),
+    side = String((typeof args !== 'undefined' && args.widgetParameter) || '')
+      .trim()
+      .toLowerCase(),
     W = family.startsWith('accessory')
-      ? lock(family, data, now)
+      ? lock(family, data, now, side)
       : home(family === 'extraLarge' ? 'large' : family, data, now);
   W.url = SITE;
   W.refreshAfterDate = new Date(now + 5 * L.MIN);

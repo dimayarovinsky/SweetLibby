@@ -89,6 +89,8 @@ If something stops halfway, run the same command again. It keeps what's already 
 4. Hold your home screen, tap **Edit**, **Add Widget**, then **Scriptable**, and pick a size.
 5. Hold the new widget, tap **Edit Widget** and choose **Glucose** as the script.
 
+**Full row on the lock screen:** add two rectangular Scriptable widgets side by side, choose **Glucose** for both, and type `left` in the **Parameter** of the first and `right` in the second. Together they draw one 12-hour graph.
+
 **On a Mac:** in **System Settings**, **Desktop & Dock**, turn on **Use iPhone widgets**. Then right-click the desktop, choose **Edit Widgets** and find Scriptable.
 
 > [!CAUTION]
